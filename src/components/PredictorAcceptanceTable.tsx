@@ -53,7 +53,6 @@ export default function PredictorAcceptanceTable() {
       </div>
 
       {isLoading && <p>Loading...</p>}
-
       {!isLoading && (
         <table>
           <thead>

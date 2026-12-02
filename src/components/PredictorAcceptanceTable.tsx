@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { usePredictorAcceptance } from "../api/hooks";
-import type { Gender, MatchDayType } from "../api/types";
+import type { Gender, MatchDayType, Trust } from "../api/types";
 
 export default function PredictorAcceptanceTable() {
   const [gender, setGender] = useState<Gender | "">("");
   const [matchType, setMatchType] = useState<MatchDayType | "">("");
+  const [matchTrust, setMatchTrust] = useState<Trust | "">("");
+
 
   const { data = [], isLoading } = usePredictorAcceptance(
-    gender || undefined,
-    matchType || undefined
-  );
+  gender || undefined,
+  matchType || undefined,
+  matchTrust || undefined
+);
 
   return (
     <section>
@@ -33,6 +36,19 @@ export default function PredictorAcceptanceTable() {
           <option value="Liga">Liga</option>
           <option value="CopaDelRey">Copa del Rey</option>
           <option value="Champions">Champions</option>
+        </select>
+        <select
+          value={matchTrust}
+          onChange={(e) => setMatchTrust(e.target.value as Trust | "")}
+        >
+          <option value="">All trusts</option>
+          <option value="MuyBaja">Muy Baja</option>
+          <option value="Baja">Baja</option>
+          <option value="MediaBaja">Media Baja</option>
+          <option value="Media">Media</option>
+          <option value="MediaAlta">Media Alta</option>
+          <option value="Alta">Alta</option>
+          <option value="MuyAlta">Muy Alta</option>
         </select>
       </div>
 

@@ -349,7 +349,8 @@ export function useSetDayPointsDiff() {
 
 export function usePredictorAcceptance(
   gender?: Gender,
-  matchType?: MatchDayType
+  matchType?: MatchDayType,
+  matchTrust?: Trust
 ) {
   const params = new URLSearchParams();
 
@@ -361,8 +362,12 @@ export function usePredictorAcceptance(
     params.append("matchType", matchType);
   }
 
+  if (matchTrust) {
+  params.append("matchTrust", matchTrust);
+}
+
   return useQuery({
-    queryKey: ["predictors", "acceptance", gender, matchType],
+    queryKey: ["predictors", "acceptance", gender, matchType, matchTrust],
     queryFn: () =>
       request<PredictorAcceptance[]>(
         `/predictors/acceptance${

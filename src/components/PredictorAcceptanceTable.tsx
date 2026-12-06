@@ -51,7 +51,6 @@ export default function PredictorAcceptanceTable() {
           <option value="MuyAlta">Muy Alta</option>
         </select>
       </div>
-
       {isLoading && <p>Loading...</p>}
       {!isLoading && (
         <table>

@@ -20,7 +20,6 @@ export function parseMatchesFile(text: string): ParsedMatches {
     const line = raw.trim();
     if (!line) continue;
     const n = i + 1;
-
     const dateLine = DATE_LINE.exec(line);
     if (dateLine) {
       date = dateLine[1];

@@ -35,3 +35,4 @@ We are on action
 
 ## Adding the component
 
+yes

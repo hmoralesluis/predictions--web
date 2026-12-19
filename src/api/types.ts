@@ -1,6 +1,6 @@
 export type Outcome = "HomeWin" | "Draw" | "AwayWin" | "Pending";
 
-export type MatchDayType = "Undefined" | "Liga" | "CopaDelRey" | "Champions";
+export type MatchDayType = "Undefined" | "Liga" | "CopaDelRey" | "Champions" | "Otros";
 
 export type Trust =
   |  "Undefined" 

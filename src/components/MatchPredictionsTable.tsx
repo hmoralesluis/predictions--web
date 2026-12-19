@@ -226,7 +226,7 @@ export function MatchPredictionsTable({ date }: { date: string }) {
       }
     }
 
-    const predictors = [...names].sort();
+    const predictors = [...names];
     const score: Record<string, Score> = Object.fromEntries(
       predictors.map((n) => [n, { correct: 0, settled: 0 }]),
     );

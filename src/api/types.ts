@@ -1,8 +1,9 @@
 export type Outcome = "HomeWin" | "Draw" | "AwayWin" | "Pending";
 
-export type MatchDayType = "Liga" | "CopaDelRey" | "Champions";
+export type MatchDayType = "Undefined" | "Liga" | "CopaDelRey" | "Champions";
 
 export type Trust =
+  |  "Undefined" 
   | "MuyBaja"
   | "Baja"
   | "MediaBaja"
@@ -11,7 +12,7 @@ export type Trust =
   | "Alta"
   | "MuyAlta";
 
-export type Gender = "M" | "F";
+export type Gender = "U" | "M" | "F";
 
 export interface Match {
   id: string;

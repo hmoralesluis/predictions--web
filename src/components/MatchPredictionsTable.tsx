@@ -51,20 +51,23 @@ const SHORT: Record<Outcome, string> = {
   Pending: "—",
 };
 
-const MATCH_TYPES: MatchDayType[] = ["Liga", "CopaDelRey", "Champions"];
+const MATCH_TYPES: MatchDayType[] = ["Undefined", "Liga", "CopaDelRey", "Champions"];
 const TYPE_LABEL: Record<MatchDayType, string> = {
+  Undefined: "Undefined",
   Liga: "Liga",
   CopaDelRey: "Copa del Rey",
   Champions: "Champions",
 };
 const TYPE_SHORT: Record<MatchDayType, string> = {
+  Undefined: "-",
   Liga: "L",
   CopaDelRey: "CR",
   Champions: "C",
 };
 
-const TRUSTS: Trust[] = ["MuyBaja", "Baja", "MediaBaja", "Media", "MediaAlta", "Alta", "MuyAlta"];
+const TRUSTS: Trust[] = ["Undefined", "MuyBaja", "Baja", "MediaBaja", "Media", "MediaAlta", "Alta", "MuyAlta"];
 const TRUST_LABEL: Record<Trust, string> = {
+  Undefined: "Undefined",
   MuyBaja: "Muy baja",
   Baja: "Baja",
   MediaBaja: "Media baja",
@@ -74,6 +77,7 @@ const TRUST_LABEL: Record<Trust, string> = {
   MuyAlta: "Muy alta",
 };
 const TRUST_SHORT: Record<Trust, string> = {
+  Undefined: "-",
   MuyBaja: "MB",
   Baja: "B",
   MediaBaja: "MdB",
@@ -83,8 +87,8 @@ const TRUST_SHORT: Record<Trust, string> = {
   MuyAlta: "MA",
 };
 
-const GENDERS: Gender[] = ["M", "F"];
-const GENDER_LABEL: Record<Gender, string> = { M: "Male", F: "Female" };
+const GENDERS: Gender[] = ["U", "M", "F"];
+const GENDER_LABEL: Record<Gender, string> = { U: "Und", M: "Male", F: "Female" };
 
 function teamStates(result: Outcome | null): { home: TeamState; away: TeamState } {
   switch (result) {
@@ -289,12 +293,12 @@ export function MatchPredictionsTable({ date }: { date: string }) {
         <button disabled={saving} onClick={() => generate.mutate(date)}>
           {generate.isPending ? "Generating…" : "Generate Ai bets"}
         </button>
-        <button disabled={saving} onClick={() => deleteAuto.mutate(date)}>
+        {/* <button disabled={saving} onClick={() => deleteAuto.mutate(date)}>
           {deleteAuto.isPending ? "Deleting…" : "Delete Ai bets"}
-        </button>
+        </button> */}
 
         {/* Manual position bet: creates the column with a Pending cell for every match of the date */}
-        <form className="inline-form" onSubmit={submitBet}>
+        {/* <form className="inline-form" onSubmit={submitBet}>
           <input
             value={betName}
             onChange={(e) => setBetName(e.target.value)}
@@ -304,7 +308,7 @@ export function MatchPredictionsTable({ date }: { date: string }) {
           <button disabled={saving || betName.trim() === ""}>
             {createBet.isPending ? "Adding…" : "Add bet"}
           </button>
-        </form>
+        </form> */}
 
         {/* Always shows the placeholder, so every pick is a fresh "set all" action */}
         <select

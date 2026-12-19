@@ -51,18 +51,20 @@ const SHORT: Record<Outcome, string> = {
   Pending: "—",
 };
 
-const MATCH_TYPES: MatchDayType[] = ["Undefined", "Liga", "CopaDelRey", "Champions"];
+const MATCH_TYPES: MatchDayType[] = ["Undefined", "Liga", "CopaDelRey", "Champions", "Otros"];
 const TYPE_LABEL: Record<MatchDayType, string> = {
   Undefined: "Undefined",
   Liga: "Liga",
   CopaDelRey: "Copa del Rey",
   Champions: "Champions",
+  Otros: "Otros"
 };
 const TYPE_SHORT: Record<MatchDayType, string> = {
   Undefined: "-",
   Liga: "L",
   CopaDelRey: "CR",
   Champions: "C",
+  Otros: "O"
 };
 
 const TRUSTS: Trust[] = ["Undefined", "MuyBaja", "Baja", "MediaBaja", "Media", "MediaAlta", "Alta", "MuyAlta"];

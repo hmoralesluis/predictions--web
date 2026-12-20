@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useDayStats, useMatches, useMatchStats, usePredictorStats } from "../api/hooks";
 import PredictorAcceptanceTable from "../components/PredictorAcceptanceTable";
 import PredictorTrustMatrix from "../components/PredictorTrustMatrix";
+import { PredictorGenderMatrix } from "../components/PredictorGenderMatrix";
+import { PredictorMatchTypeMatrix } from "../components/PredictorMatchTypeMatrix";
 
 export default function StatsPage() {
   const [date, setDate] = useState("");
@@ -16,7 +18,9 @@ export default function StatsPage() {
 
     <PredictorAcceptanceTable />
     <PredictorTrustMatrix />
-      <section>
+    <PredictorGenderMatrix />
+    <PredictorMatchTypeMatrix />
+      {/* <section>
         <h2>By predictor</h2>
         <pre>{JSON.stringify(predictors.data, null, 2)}</pre>
       </section>
@@ -36,7 +40,7 @@ export default function StatsPage() {
           ))}
         </select>
         <pre>{JSON.stringify(match.data, null, 2)}</pre>
-      </section>
+      </section> */}
     </>
   );
 }

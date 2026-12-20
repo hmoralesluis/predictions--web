@@ -17,7 +17,8 @@ import type {
   Trust,
   PredictorAcceptance,
   Gender,
-  PredictorTrustAcceptance
+  PredictorTrustAcceptance,
+  PredictorGroupAcceptance
 } from "./types";
 
 export const useMatches = () =>
@@ -383,5 +384,22 @@ export function usePredictorAcceptanceByTrust() {
     queryKey: ["predictors", "acceptance-by-trust"],
     queryFn: () =>
       request<PredictorTrustAcceptance[]>("/predictors/acceptance-by-trust"),
+  });
+}
+
+
+export function usePredictorAcceptanceByGender() {
+  return useQuery({
+    queryKey: ["predictors", "acceptance-by-gender"],
+    queryFn: () =>
+      request<PredictorGroupAcceptance[]>("/predictors/acceptance-by-gender"),
+  });
+}
+
+export function usePredictorAcceptanceByMatchType() {
+  return useQuery({
+    queryKey: ["predictors", "acceptance-by-match-type"],
+    queryFn: () =>
+      request<PredictorGroupAcceptance[]>("/predictors/acceptance-by-match-type"),
   });
 }

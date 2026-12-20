@@ -86,3 +86,13 @@ export type PredictorTrustAcceptance = {
   total: number;
   acceptancePercent: number;
 };
+
+
+export type PredictorGroupAcceptance = {
+  predictorId: string;
+  predictor: string;
+  key: string;
+  correct: number;
+  total: number;
+  acceptancePercent: number;
+};

@@ -96,3 +96,13 @@ export type PredictorGroupAcceptance = {
   total: number;
   acceptancePercent: number;
 };
+
+export type FavoriteRange = {
+  range: string;
+  total: number;
+  homeWins: number;
+  draws: number;
+  awayWins: number;
+  favoriteWins: number | null;
+  underdogWins: number | null;
+};

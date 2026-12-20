@@ -18,7 +18,8 @@ import type {
   PredictorAcceptance,
   Gender,
   PredictorTrustAcceptance,
-  PredictorGroupAcceptance
+  PredictorGroupAcceptance,
+  FavoriteRange
 } from "./types";
 
 export const useMatches = () =>
@@ -418,5 +419,12 @@ export function usePredictorAcceptanceByRow() {
     queryKey: ["predictors", "acceptance-by-row"],
     queryFn: () =>
       request<PredictorGroupAcceptance[]>("/predictors/acceptance-by-row"),
+  });
+}
+
+export function useFavoriteByPoints() {
+  return useQuery({
+    queryKey: ["matches", "favorite-by-points"],
+    queryFn: () => request<FavoriteRange[]>("/matches/favorite-by-points"),
   });
 }

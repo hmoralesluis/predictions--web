@@ -1,5 +1,5 @@
 // components/MatchPredictionsTable.tsx
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError } from "../api/client";
 import {
   useCreatePositionBet,
@@ -34,6 +34,18 @@ type MatchInfo = MatchPrediction["match"];
 type TeamState = "win" | "lose" | "draw" | "";
 type Score = { correct: number; settled: number };
 
+// Bulk modal: one parsed value per line
+type BulkParse<T> =
+  | { kind: "skip" }
+  | { kind: "invalid" }
+  | { kind: "ok"; value: T; label: string };
+type BulkItem<T> = { matchId: string; value: T };
+type BulkTarget =
+  | { kind: "predictor"; name: string }
+  | { kind: "results" }
+  | { kind: "points" }
+  | null;
+
 const OUTCOMES: Outcome[] = ["HomeWin", "Draw", "AwayWin"];
 
 // Full labels: used in tooltips
@@ -51,20 +63,44 @@ const SHORT: Record<Outcome, string> = {
   Pending: "—",
 };
 
+// Text typed in the bulk modal -> outcome
+const PICK_MAP: Record<string, Outcome> = { "1": "HomeWin", X: "Draw", "2": "AwayWin" };
+
+// Line parsers for the bulk modal. Blank line = skip that match.
+function parseOutcome(allowClear: boolean) {
+  return (raw: string): BulkParse<Outcome | null> => {
+    const l = raw.trim().toUpperCase();
+    if (l === "") return { kind: "skip" };
+    if (allowClear && l === "P") return { kind: "ok", value: null, label: "P" };
+    const o = PICK_MAP[l];
+    return o ? { kind: "ok", value: o, label: SHORT[o] } : { kind: "invalid" };
+  };
+}
+const parsePick = parseOutcome(false); // predictors: 1 / X / 2
+const parseResult = parseOutcome(true); // results: 1 / X / 2 / P (pending)
+
+function parsePoints(raw: string): BulkParse<number> {
+  const l = raw.trim();
+  if (l === "") return { kind: "skip" };
+  if (!/^[+-]?\d+$/.test(l)) return { kind: "invalid" };
+  const n = Number(l);
+  return { kind: "ok", value: n, label: String(n) };
+}
+
 const MATCH_TYPES: MatchDayType[] = ["Undefined", "Liga", "CopaDelRey", "Champions", "Otros"];
 const TYPE_LABEL: Record<MatchDayType, string> = {
   Undefined: "Undefined",
   Liga: "Liga",
   CopaDelRey: "Copa del Rey",
   Champions: "Champions",
-  Otros: "Otros"
+  Otros: "Otros",
 };
 const TYPE_SHORT: Record<MatchDayType, string> = {
   Undefined: "-",
   Liga: "L",
   CopaDelRey: "CR",
   Champions: "C",
-  Otros: "O"
+  Otros: "O",
 };
 
 const TRUSTS: Trust[] = ["Undefined", "MuyBaja", "Baja", "MediaBaja", "Media", "MediaAlta", "Alta", "MuyAlta"];
@@ -136,6 +172,100 @@ function PointsDiffInput({
   );
 }
 
+// Generic modal: one line per match, in table order. The parser decides what a
+// line means (pick, result or points). A blank line skips that match.
+function BulkModal<T>({
+  title,
+  matches,
+  hint,
+  placeholder,
+  parseLine,
+  onApply,
+  onClose,
+}: {
+  title: string;
+  matches: MatchInfo[];
+  hint: ReactNode;
+  placeholder: string;
+  parseLine: (raw: string) => BulkParse<T>;
+  /** returns how many requests failed */
+  onApply: (items: BulkItem<T>[]) => Promise<number>;
+  onClose: () => void;
+}) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(0);
+
+  const lines = text.split(/\r?\n/);
+  while (lines.length > 0 && lines[lines.length - 1].trim() === "") lines.pop();
+
+  const parsed = lines.map(parseLine);
+
+  const invalidLines = parsed.flatMap((p, i) => (p.kind === "invalid" ? [i + 1] : []));
+  const countOk = lines.length === matches.length;
+  const canApply = !busy && lines.length > 0 && countOk && invalidLines.length === 0;
+
+  async function apply() {
+    const items = parsed.flatMap((p, i): BulkItem<T>[] =>
+      p.kind === "ok" ? [{ matchId: matches[i].id, value: p.value }] : [],
+    );
+    setBusy(true);
+    const failures = await onApply(items);
+    setBusy(false);
+    setFailed(failures);
+    if (failures === 0) onClose();
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h3>{title}</h3>
+        <p className="muted">{hint} Leave a line blank to skip that match.</p>
+
+        <div className="modal-body">
+          <textarea
+            autoFocus
+            rows={Math.max(matches.length, 6)}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={placeholder}
+            disabled={busy}
+          />
+
+          <ol className="modal-preview">
+            {matches.map((m, i) => {
+              const p = parsed[i];
+              return (
+                <li key={m.id}>
+                  <span className="muted">
+                    {m.home} vs {m.away}
+                  </span>
+                  <strong className={p?.kind === "invalid" ? "error" : undefined}>
+                    {p?.kind === "ok" ? p.label : p?.kind === "invalid" ? "?" : ""}
+                  </strong>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <p className={countOk || lines.length === 0 ? "muted" : "error"}>
+          {lines.length}/{matches.length} lines
+          {invalidLines.length > 0 && ` · invalid line(s): ${invalidLines.join(", ")}`}
+          {failed > 0 && ` · ${failed} update(s) failed, try again`}
+        </p>
+
+        <div className="modal-actions">
+          <button onClick={onClose} disabled={busy}>Cancel</button>
+          <button onClick={apply} disabled={!canApply}>
+            {busy ? "Saving…" : "Apply"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function MatchPredictionsTable({ date }: { date: string }) {
   const { data = [], isLoading, error } = useMatchPredictions(date);
   const { data: betData = [] } = usePositionBets(date);
@@ -156,6 +286,7 @@ export function MatchPredictionsTable({ date }: { date: string }) {
   const setMatchBet = useSetMatchBet(date);
   const [betName, setBetName] = useState("");
   const [dayDiff, setDayDiff] = useState("");
+  const [bulkTarget, setBulkTarget] = useState<BulkTarget>(null);
 
   const dayDiffValid = dayDiff.trim() !== "" && Number.isInteger(Number(dayDiff));
 
@@ -277,6 +408,37 @@ export function MatchPredictionsTable({ date }: { date: string }) {
     return { betColumns, betsByMatch, betScore };
   }, [betData]);
 
+  // Each apply* sends every update in parallel and returns how many failed.
+
+  // Predictor picks (a pick can't be cleared, so null values are ignored)
+  async function applyBulkPicks(predictor: string, items: BulkItem<Outcome | null>[]) {
+    const predictorId = predictorIds.get(predictor)!;
+    const results = await Promise.allSettled(
+      items.flatMap((i) =>
+        i.value === null
+          ? []
+          : [setPrediction.mutateAsync({ matchId: i.matchId, predictorId, picked: i.value })],
+      ),
+    );
+    return results.filter((r) => r.status === "rejected").length;
+  }
+
+  // Match results (null = back to Pending)
+  async function applyBulkResults(items: BulkItem<Outcome | null>[]) {
+    const results = await Promise.allSettled(
+      items.map((i) => setResult.mutateAsync({ id: i.matchId, result: i.value })),
+    );
+    return results.filter((r) => r.status === "rejected").length;
+  }
+
+  // Points difference per match
+  async function applyBulkPoints(items: BulkItem<number>[]) {
+    const results = await Promise.allSettled(
+      items.map((i) => setMatchPointsDiff.mutateAsync({ id: i.matchId, pointsDiff: i.value })),
+    );
+    return results.filter((r) => r.status === "rejected").length;
+  }
+
   if (isLoading) return <p className="muted">Loading predictions…</p>;
   if (error) return <p className="error">Could not load predictions.</p>;
   if (rows.length === 0) return <p className="muted">No matches on {date}.</p>;
@@ -288,6 +450,8 @@ export function MatchPredictionsTable({ date }: { date: string }) {
     const s = betScore[id];
     return !s || s.settled === 0 ? null : Math.round((s.correct / s.settled) * 100);
   };
+
+  const bulkMatches = rows.map((r) => r.match);
 
   return (
     <div className="stats-wrap">
@@ -385,16 +549,44 @@ export function MatchPredictionsTable({ date }: { date: string }) {
                 <span className="chip">A {tally.away}</span>
               </span>
             </th>
-            <th>Result</th>
+            <th>
+              Result
+              <button
+                className="bulk-btn"
+                title="Set all results"
+                disabled={saving}
+                onClick={() => setBulkTarget({ kind: "results" })}
+              >
+                ✎
+              </button>
+            </th>
             <th>Type</th>
             <th>Trust</th>
             <th>Gender</th>
-            <th>Diff</th>
+            <th>
+              Diff
+              <button
+                className="bulk-btn"
+                title="Set all points"
+                disabled={saving}
+                onClick={() => setBulkTarget({ kind: "points" })}
+              >
+                ✎
+              </button>
+            </th>
             {predictors.map((p) => {
               const value = pct(p);
               return (
                 <th key={p}>
                   {p}
+                  <button
+                    className="bulk-btn"
+                    title={`Set all picks for ${p}`}
+                    disabled={saving}
+                    onClick={() => setBulkTarget({ kind: "predictor", name: p })}
+                  >
+                    ✎
+                  </button>
                   <span
                     className={`pct ${value === null ? "none" : value >= 50 ? "good" : "bad"}`}
                     title="Accuracy on settled matches"
@@ -638,6 +830,58 @@ export function MatchPredictionsTable({ date }: { date: string }) {
           </tr>
         </tfoot>
       </table>
+
+      {bulkTarget?.kind === "predictor" && (
+        <BulkModal<Outcome | null>
+          title={`Set picks for ${bulkTarget.name}`}
+          matches={bulkMatches}
+          hint={
+            <>
+              One line per match, in table order: <strong>1</strong>, <strong>X</strong> or{" "}
+              <strong>2</strong>.
+            </>
+          }
+          placeholder={"2\n2\n1\nx\n..."}
+          parseLine={parsePick}
+          onApply={(items) => applyBulkPicks(bulkTarget.name, items)}
+          onClose={() => setBulkTarget(null)}
+        />
+      )}
+
+      {bulkTarget?.kind === "results" && (
+        <BulkModal<Outcome | null>
+          title="Set results"
+          matches={bulkMatches}
+          hint={
+            <>
+              One line per match, in table order: <strong>1</strong>, <strong>X</strong> or{" "}
+              <strong>2</strong>, or <strong>P</strong> to set it back to pending.
+            </>
+          }
+          placeholder={"2\n2\n1\nx\n..."}
+          parseLine={parseResult}
+          onApply={applyBulkResults}
+          onClose={() => setBulkTarget(null)}
+        />
+      )}
+
+      {bulkTarget?.kind === "points" && (
+        <BulkModal<number>
+          title="Set points"
+          matches={bulkMatches}
+          hint={
+            <>
+              One line per match, in table order: a whole number, positive if the home team is
+              better placed, negative if the away team is, <strong>0</strong> if similar (e.g.{" "}
+              <strong>12</strong>, <strong>-7</strong>).
+            </>
+          }
+          placeholder={"12\n-7\n0\n3\n..."}
+          parseLine={parsePoints}
+          onApply={applyBulkPoints}
+          onClose={() => setBulkTarget(null)}
+        />
+      )}
     </div>
   );
 }

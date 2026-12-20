@@ -65,3 +65,24 @@
 }
 
 .badge.edit.diff { width: 4rem; }
+
+.bulk-btn { margin-left: 6px; padding: 0 6px; cursor: pointer; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; justify-content: center; z-index: 50;
+}
+.modal {
+  background: #fff; color: #111; border-radius: 8px; padding: 20px;
+  width: min(560px, 92vw); max-height: 90vh; overflow: auto;
+}
+.modal-body { display: flex; gap: 12px; align-items: flex-start; }
+.modal textarea {
+  width: 70px; font-family: monospace; font-size: 15px; line-height: 24px; padding: 4px 8px;
+}
+.modal-preview {
+  list-style: none; margin: 0; padding: 4px 0; flex: 1; font-size: 13px; line-height: 24px;
+}
+.modal-preview li { display: flex; justify-content: space-between; gap: 12px; height: 24px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.modal textarea { width: 90px; }

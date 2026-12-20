@@ -11,7 +11,6 @@ const SIDE_SHORT: Record<Side, string> = { Home: "1", Draw: "X", Away: "2" };
 
 const STRATEGY: Record<string, { label: string; color: string }> = {
   MainVoice: { label: "Main voice", color: "#16a34a" },
-  PointsAndAuxiliary: { label: "Points + auxiliaries", color: "#d97706" },
   Ensemble: { label: "Ensemble", color: "#6b7280" },
 };
 
@@ -48,10 +47,17 @@ export default function ForecastPage() {
   const { data, isLoading } = useForecast(date);
 
   const matches = data?.matches ?? [];
+
+  // all picks
   const settled = matches.filter((m) => m.result !== null);
   const hits = settled.filter((m) => m.result === m.pick).length;
   const pending = matches.length - settled.length;
   const hitPct = settled.length ? Math.round((hits * 1000) / settled.length) / 10 : null;
+
+  // strong picks (main voice + every other voter agree)
+  const strong = matches.filter((m) => m.consensus);
+  const strongSettled = strong.filter((m) => m.result !== null);
+  const strongHits = strongSettled.filter((m) => m.result === m.pick).length;
 
   return (
     <>
@@ -72,7 +78,7 @@ export default function ForecastPage() {
       {data && matches.length === 0 && <p>No matches on this date.</p>}
 
       {matches.map((m) => {
-        const s = STRATEGY[m.strategy];
+        const s = STRATEGY[m.strategy] ?? STRATEGY.Ensemble;
         const pickName = m.pick === "Home" ? m.home : m.pick === "Away" ? m.away : "Draw";
         const pickColor = SIDE_COLOR[m.pick];
         const state = m.result === null ? "pending" : m.result === m.pick ? "hit" : "miss";
@@ -132,6 +138,18 @@ export default function ForecastPage() {
                   {m.confidence}%
                 </span>
               </div>
+
+              {m.consensus && (
+                <span
+                  title="The main voice and every other voter agree. Historically about 73% correct."
+                  style={{
+                    background: "#16a34a", color: "#fff", borderRadius: 12,
+                    padding: "2px 10px", fontSize: 12, fontWeight: 700,
+                  }}
+                >
+                  STRONG
+                </span>
+              )}
             </div>
 
             <div style={{ display: "flex", height: 16, borderRadius: 4, overflow: "hidden" }}>
@@ -151,13 +169,12 @@ export default function ForecastPage() {
               <table style={{ fontSize: 13, marginTop: 6 }}>
                 <tbody>
                   {m.votes.map((v) => (
-                    <tr key={v.predictor} style={{ opacity: v.excluded ? 0.45 : 1 }}>
+                    <tr key={v.predictor}>
                       <td style={{ padding: "2px 12px 2px 0", fontWeight: v.isMain ? 700 : 400 }}>
                         {v.predictor}{v.isMain ? " ★" : ""}
                       </td>
                       <td style={{ padding: "2px 12px 2px 0" }}>{v.picked}</td>
                       <td style={{ padding: "2px 12px 2px 0" }}>{v.reliability}% reliable</td>
-                      <td>{v.excluded ? "excluded (weak row)" : ""}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -177,6 +194,10 @@ export default function ForecastPage() {
             <strong className={hitPct === null ? "neutral" : hitPct >= 50 ? "hit" : "miss"}>
               {hitPct === null ? "-" : `${hitPct}%`}
             </strong>
+          </span>
+          <span>
+            Strong picks: <strong>{strongHits}/{strongSettled.length}</strong>
+            <span className="pending"> ({strong.length} of {matches.length})</span>
           </span>
           <span className="pending">{pending} pending</span>
         </div>

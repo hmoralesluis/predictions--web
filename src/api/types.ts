@@ -133,6 +133,7 @@ export type MatchForecast = {
   awayOdds: number;
   strategy: "MainVoice" | "PointsAndAuxiliary" | "Ensemble";
   votes: ForecastVote[];
+  consensus: boolean;
 };
 
 export type Forecast = {

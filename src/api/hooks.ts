@@ -19,7 +19,8 @@ import type {
   Gender,
   PredictorTrustAcceptance,
   PredictorGroupAcceptance,
-  FavoriteRange
+  FavoriteRange,
+  Forecast
 } from "./types";
 
 export const useMatches = () =>
@@ -426,5 +427,13 @@ export function useFavoriteByPoints() {
   return useQuery({
     queryKey: ["matches", "favorite-by-points"],
     queryFn: () => request<FavoriteRange[]>("/matches/favorite-by-points"),
+  });
+}
+
+export function useForecast(date: string) {
+  return useQuery({
+    queryKey: ["forecast", date],
+    enabled: !!date,
+    queryFn: () => request<Forecast>(`/forecast?date=${date}`),
   });
 }

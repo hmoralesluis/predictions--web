@@ -106,3 +106,36 @@ export type FavoriteRange = {
   favoriteWins: number | null;
   underdogWins: number | null;
 };
+
+export type ForecastVote = {
+  predictor: string;
+  picked: string;
+  reliability: number;
+  isMain: boolean;
+  excluded: boolean;
+};
+
+export type MatchForecast = {
+  matchId: string;
+  row: number;
+  home: string;
+  away: string;
+  pointsDiff: number;
+  hasPoints: boolean;
+  pick: "Home" | "Draw" | "Away";
+  confidence: number;
+  homeProb: number;
+  drawProb: number;
+  awayProb: number;
+  homeOdds: number;
+  drawOdds: number;
+  awayOdds: number;
+  strategy: "MainVoice" | "PointsAndAuxiliary" | "Ensemble";
+  votes: ForecastVote[];
+};
+
+export type Forecast = {
+  mainVoice: string | null;
+  mainVoiceAccuracy: number | null;
+  matches: MatchForecast[];
+};

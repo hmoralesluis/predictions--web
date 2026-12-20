@@ -45,9 +45,9 @@ const LABEL: Record<Outcome, string> = {
 };
 // Short labels: shown inside the table cells to save space
 const SHORT: Record<Outcome, string> = {
-  HomeWin: "H",
-  Draw: "D",
-  AwayWin: "A",
+  HomeWin: "1",
+  Draw: "X",
+  AwayWin: "2",
   Pending: "—",
 };
 

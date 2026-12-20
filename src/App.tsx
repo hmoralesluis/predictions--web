@@ -1,8 +1,9 @@
 import { useState } from "react";
 import MatchesPage from "./pages/MatchesPage";
 import StatsPage from "./pages/StatsPage";
+import ForecastPage from "./pages/ForecastPage";
 
-const tabs = { matches: "Matches", stats: "Stats" } as const;
+const tabs = { matches: "Matches", stats: "Stats", forecast: "Forecast" } as const;
 type Tab = keyof typeof tabs;
 
 export default function App() {
@@ -19,7 +20,7 @@ export default function App() {
           ))}
         </nav>
       </header>
-      {tab === "matches" ? <MatchesPage /> : <StatsPage />}
+      {tab === "matches" ? <MatchesPage /> : tab === "stats" ? <StatsPage /> : <ForecastPage /> }
     </main>
   );
 }

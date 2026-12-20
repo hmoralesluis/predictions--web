@@ -123,6 +123,7 @@ export type MatchForecast = {
   pointsDiff: number;
   hasPoints: boolean;
   pick: "Home" | "Draw" | "Away";
+  result: "Home" | "Draw" | "Away" | null;   // null = pending
   confidence: number;
   homeProb: number;
   drawProb: number;

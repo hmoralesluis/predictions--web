@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useForecast } from "../api/hooks";
 
+type Side = "Home" | "Draw" | "Away";
+
 const C = { home: "#2563eb", draw: "#6b7280", away: "#ea580c" };
+const SIDE_COLOR: Record<Side, string> = { Home: C.home, Draw: C.draw, Away: C.away };
+const SIDE_SHORT: Record<Side, string> = { Home: "1", Draw: "X", Away: "2" };
 
 const STRATEGY: Record<string, { label: string; color: string }> = {
   MainVoice: { label: "Main voice", color: "#16a34a" },
@@ -9,11 +13,43 @@ const STRATEGY: Record<string, { label: string; color: string }> = {
   Ensemble: { label: "Ensemble", color: "#6b7280" },
 };
 
+const HIT = "#16a34a";
+const MISS = "#dc2626";
+const PENDING_BG = "#e5e7eb";
+
 const confColor = (c: number) => (c >= 60 ? "#16a34a" : c >= 45 ? "#ca8a04" : "#dc2626");
+
+const square = (bg: string, fg = "#fff"): CSSProperties => ({
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  width: 34,
+  height: 34,
+  borderRadius: 6,
+  background: bg,
+  color: fg,
+  fontSize: 18,
+  fontWeight: 700,
+});
+
+function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+      <span style={{ fontSize: 10, textTransform: "uppercase", opacity: 0.6 }}>{label}</span>
+      {children}
+    </div>
+  );
+}
 
 export default function ForecastPage() {
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const { data, isLoading } = useForecast(date);
+
+  const matches = data?.matches ?? [];
+  const settled = matches.filter((m) => m.result !== null);
+  const hits = settled.filter((m) => m.result === m.pick).length;
+  const pending = matches.length - settled.length;
+  const hitPct = settled.length ? Math.round((hits * 1000) / settled.length) / 10 : null;
 
   return (
     <section>
@@ -29,19 +65,20 @@ export default function ForecastPage() {
       </div>
 
       {isLoading && <p>Loading...</p>}
-      {data && data.matches.length === 0 && <p>No matches on this date.</p>}
+      {data && matches.length === 0 && <p>No matches on this date.</p>}
 
-      {data?.matches.map((m) => {
+      {matches.map((m) => {
         const s = STRATEGY[m.strategy];
         const pickName = m.pick === "Home" ? m.home : m.pick === "Away" ? m.away : "Draw";
-        const pickColor = m.pick === "Home" ? C.home : m.pick === "Away" ? C.away : C.draw;
+        const pickColor = SIDE_COLOR[m.pick];
+        const state = m.result === null ? "pending" : m.result === m.pick ? "hit" : "miss";
 
         return (
           <div
             key={m.matchId}
             style={{
               border: "1px solid #e5e7eb",
-              borderLeft: `6px solid ${pickColor}`,
+              borderLeft: `6px solid ${state === "hit" ? HIT : state === "miss" ? MISS : pickColor}`,
               borderRadius: 8,
               padding: 12,
               marginBottom: 12,
@@ -65,11 +102,32 @@ export default function ForecastPage() {
               </span>
             </div>
 
-            <div style={{ margin: "10px 0", fontSize: 18 }}>
-              Pick: <strong style={{ color: pickColor }}>{pickName}</strong>{" "}
-              <span style={{ color: confColor(m.confidence), fontWeight: 700 }}>
-                {m.confidence}%
-              </span>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, margin: "10px 0" }}>
+              <Labeled label="Pick">
+                <span style={square(pickColor)} title={pickName}>
+                  {SIDE_SHORT[m.pick]}
+                </span>
+              </Labeled>
+
+              <Labeled label="Result">
+                {m.result === null ? (
+                  <span style={square(PENDING_BG, "#6b7280")} title="Pending">-</span>
+                ) : (
+                  <span
+                    style={square(state === "hit" ? HIT : MISS)}
+                    title={state === "hit" ? "Correct" : "Missed"}
+                  >
+                    {SIDE_SHORT[m.result]}
+                  </span>
+                )}
+              </Labeled>
+
+              <div style={{ fontSize: 18 }}>
+                <strong style={{ color: pickColor }}>{pickName}</strong>{" "}
+                <span style={{ color: confColor(m.confidence), fontWeight: 700 }}>
+                  {m.confidence}%
+                </span>
+              </div>
             </div>
 
             <div style={{ display: "flex", height: 16, borderRadius: 4, overflow: "hidden" }}>
@@ -104,6 +162,33 @@ export default function ForecastPage() {
           </div>
         );
       })}
+
+      {matches.length > 0 && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 24,
+            padding: 14,
+            borderRadius: 8,
+            background: "#f3f4f6",
+            fontSize: 16,
+          }}
+        >
+          <span>
+            Hits: <strong>{hits}/{settled.length}</strong>
+          </span>
+          <span>
+            Accuracy:{" "}
+            <strong style={{ color: hitPct === null ? "#6b7280" : hitPct >= 50 ? HIT : MISS }}>
+              {hitPct === null ? "-" : `${hitPct}%`}
+            </strong>
+          </span>
+          <span style={{ opacity: 0.7 }}>
+            {pending} pending
+          </span>
+        </div>
+      )}
     </section>
   );
 }

@@ -412,3 +412,11 @@ export function usePredictorAcceptanceByPick() {
       request<PredictorGroupAcceptance[]>("/predictors/acceptance-by-pick"),
   });
 }
+
+export function usePredictorAcceptanceByRow() {
+  return useQuery({
+    queryKey: ["predictors", "acceptance-by-row"],
+    queryFn: () =>
+      request<PredictorGroupAcceptance[]>("/predictors/acceptance-by-row"),
+  });
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDayStats, useMatches, useMatchStats, usePredictorStats } from "../api/hooks";
 import PredictorAcceptanceTable from "../components/PredictorAcceptanceTable";
+import PredictorTrustMatrix from "../components/PredictorTrustMatrix";
 
 export default function StatsPage() {
   const [date, setDate] = useState("");
@@ -14,6 +15,7 @@ export default function StatsPage() {
     <>
 
     <PredictorAcceptanceTable />
+    <PredictorTrustMatrix />
       <section>
         <h2>By predictor</h2>
         <pre>{JSON.stringify(predictors.data, null, 2)}</pre>

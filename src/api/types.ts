@@ -77,3 +77,12 @@ export interface PredictorAcceptance {
   total: number;
   acceptancePercent: number;
 }
+
+export type PredictorTrustAcceptance = {
+  predictorId: string;
+  predictor: string;
+  matchTrust: Trust;
+  correct: number;
+  total: number;
+  acceptancePercent: number;
+};

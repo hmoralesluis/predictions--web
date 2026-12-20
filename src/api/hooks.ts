@@ -16,7 +16,8 @@ import type {
   SetResultBody,
   Trust,
   PredictorAcceptance,
-  Gender
+  Gender,
+  PredictorTrustAcceptance
 } from "./types";
 
 export const useMatches = () =>
@@ -374,5 +375,13 @@ export function usePredictorAcceptance(
           params.toString() ? `?${params.toString()}` : ""
         }`
       ),
+  });
+}
+
+export function usePredictorAcceptanceByTrust() {
+  return useQuery({
+    queryKey: ["predictors", "acceptance-by-trust"],
+    queryFn: () =>
+      request<PredictorTrustAcceptance[]>("/predictors/acceptance-by-trust"),
   });
 }

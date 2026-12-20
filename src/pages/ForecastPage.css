@@ -1,0 +1,25 @@
+.forecast-summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  background: #f3f4f6;
+  color: #111827;
+}
+.forecast-summary .hit { color: #16a34a; }
+.forecast-summary .miss { color: #dc2626; }
+.forecast-summary .neutral { color: #4b5563; }
+.forecast-summary .pending { color: #4b5563; }
+
+@media (prefers-color-scheme: dark) {
+  .forecast-summary {
+    background: #1f2937;
+    color: #f3f4f6;
+  }
+  .forecast-summary .hit { color: #4ade80; }
+  .forecast-summary .miss { color: #f87171; }
+  .forecast-summary .neutral,
+  .forecast-summary .pending { color: #9ca3af; }
+}

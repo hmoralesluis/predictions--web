@@ -1,5 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { useForecast } from "../api/hooks";
+import './ForecastPage.css';
+import BacktestTable from "../components/BacktestTable";
 
 type Side = "Home" | "Draw" | "Away";
 
@@ -52,6 +54,8 @@ export default function ForecastPage() {
   const hitPct = settled.length ? Math.round((hits * 1000) / settled.length) / 10 : null;
 
   return (
+    <>
+    <BacktestTable />
     <section>
       <h2>Forecast</h2>
 
@@ -164,31 +168,20 @@ export default function ForecastPage() {
       })}
 
       {matches.length > 0 && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 24,
-            padding: 14,
-            borderRadius: 8,
-            background: "#f3f4f6",
-            fontSize: 16,
-          }}
-        >
+        <div className="forecast-summary">
           <span>
             Hits: <strong>{hits}/{settled.length}</strong>
           </span>
           <span>
             Accuracy:{" "}
-            <strong style={{ color: hitPct === null ? "#6b7280" : hitPct >= 50 ? HIT : MISS }}>
+            <strong className={hitPct === null ? "neutral" : hitPct >= 50 ? "hit" : "miss"}>
               {hitPct === null ? "-" : `${hitPct}%`}
             </strong>
           </span>
-          <span style={{ opacity: 0.7 }}>
-            {pending} pending
-          </span>
+          <span className="pending">{pending} pending</span>
         </div>
       )}
     </section>
+    </>
   );
 }

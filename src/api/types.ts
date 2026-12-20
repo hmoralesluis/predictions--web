@@ -140,3 +140,6 @@ export type Forecast = {
   mainVoiceAccuracy: number | null;
   matches: MatchForecast[];
 };
+
+export type StrategyScore = { strategy: string; hits: number; total: number; percent: number };
+export type Backtest = { jornadas: number; strategies: StrategyScore[] };

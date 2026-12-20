@@ -20,7 +20,8 @@ import type {
   PredictorTrustAcceptance,
   PredictorGroupAcceptance,
   FavoriteRange,
-  Forecast
+  Forecast,
+  Backtest
 } from "./types";
 
 export const useMatches = () =>
@@ -435,5 +436,12 @@ export function useForecast(date: string) {
     queryKey: ["forecast", date],
     enabled: !!date,
     queryFn: () => request<Forecast>(`/forecast?date=${date}`),
+  });
+}
+
+export function useBacktest(minHistory = 30) {
+  return useQuery({
+    queryKey: ["backtest", minHistory],
+    queryFn: () => request<Backtest>(`/backtest?minHistory=${minHistory}`),
   });
 }

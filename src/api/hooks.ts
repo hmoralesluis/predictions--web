@@ -403,3 +403,12 @@ export function usePredictorAcceptanceByMatchType() {
       request<PredictorGroupAcceptance[]>("/predictors/acceptance-by-match-type"),
   });
 }
+
+
+export function usePredictorAcceptanceByPick() {
+  return useQuery({
+    queryKey: ["predictors", "acceptance-by-pick"],
+    queryFn: () =>
+      request<PredictorGroupAcceptance[]>("/predictors/acceptance-by-pick"),
+  });
+}

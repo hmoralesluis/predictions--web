@@ -4,6 +4,7 @@ import PredictorAcceptanceTable from "../components/PredictorAcceptanceTable";
 import PredictorTrustMatrix from "../components/PredictorTrustMatrix";
 import { PredictorGenderMatrix } from "../components/PredictorGenderMatrix";
 import { PredictorMatchTypeMatrix } from "../components/PredictorMatchTypeMatrix";
+import { PredictorPickMatrix } from "../components/PredictorPickMatrix";
 
 export default function StatsPage() {
   const [date, setDate] = useState("");
@@ -20,6 +21,7 @@ export default function StatsPage() {
     <PredictorTrustMatrix />
     <PredictorGenderMatrix />
     <PredictorMatchTypeMatrix />
+    <PredictorPickMatrix />
       {/* <section>
         <h2>By predictor</h2>
         <pre>{JSON.stringify(predictors.data, null, 2)}</pre>

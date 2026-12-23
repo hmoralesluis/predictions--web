@@ -14,7 +14,7 @@ const STRATEGY: Record<string, { label: string; color: string }> = {
   Ensemble: { label: "Ensemble", color: "#6b7280" },
 };
 
-// Updating color yes
+// Updating color 
 const HIT = "#16a34a";
 const MISS = "#dc2626";
 const PENDING_BG = "#e5e7eb";
